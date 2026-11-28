@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GIF 加速起爆器</title>
+  </head>
+  <body>
+    <main class="shell">
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="file-input" accept="image/gif,.gif" hidden />
+        <div class="dz-empty" id="dz-empty">
+          <svg
+            class="dz-icon"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 16V4" />
+            <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
+            <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+          </svg>
+          <span class="dz-title">选择或拖拽图片</span>
+          <span class="dz-hint">最大 20 MB</span>
+        </div>
+        <div class="dz-selected" id="dz-selected" hidden>
+          <img class="dz-thumb" id="dz-thumb" alt="" />
+          <div class="dz-info">
+            <p class="dz-name" id="dz-name"></p>
+            <p class="dz-sub" id="dz-sub"></p>
+          </div>
+          <span class="dz-swap">更换</span>
+        </div>
+      </label>
+
+      <section class="controls">
+        <div class="row">
+          <label for="speed">结尾加速</label>
+          <output id="speed-value" for="speed">6×</output>
+        </div>
+        <input type="range" id="speed" min="2" max="12" step="1" value="6" />
+        <button type="button" id="generate" class="primary" disabled>生成</button>
+        <div class="progress" id="progress" hidden>
+          <div class="progress-bar"><i id="progress-fill"></i></div>
+          <p class="progress-text" id="progress-text"></p>
+        </div>
+        <p class="error" id="error" hidden></p>
+      </section>
+
+      <section class="result" id="result-panel" hidden>
+        <img id="preview-result" class="preview" alt="生成结果" />
+        <p class="meta" id="result-meta"></p>
+        <a id="download" class="secondary" download>保存</a>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
