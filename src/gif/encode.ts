@@ -5,8 +5,8 @@ import type { GifFrame } from './decode';
 
 const SAMPLE_FRAME_COUNT = 12;
 const MAX_SAMPLE_PIXELS = 160_000;
-// 调色板保留一个颜色位置给透明索引。applyPalette 只对内容调色板取色，
-// 内容像素因此永远不会占用这个索引，它才能放心用作帧间差分的透明标记。
+// 调色板要给透明索引留出一个颜色位置：applyPalette 只使用内容调色板，
+// 内容像素不会占用这个索引，因此它能安全地用作帧间差分的透明标记。
 const MAX_CONTENT_COLORS = 255;
 
 /**
@@ -33,8 +33,8 @@ function buildPalette(frames: GifFrame[], width: number, height: number): Palett
     }
   }
 
-  // gifenc 默认的 rgb565 分组更细，rgb444 分组更粗，相邻像素更容易映射
-  // 到同一个索引，LZW 压缩率更高；色彩损失在这个工具里可以接受。
+  // gifenc 默认用 rgb565 分组，颜色分得更细；rgb444 分组更粗，相邻像素
+  // 更容易映射到同一个索引，LZW 压缩率更高，色彩损失在这个工具里可以接受。
   return quantize(samples, MAX_CONTENT_COLORS, { format: 'rgb444' });
 }
 
@@ -45,6 +45,10 @@ function sameContent(a: Uint8Array, b: Uint8Array): boolean {
   return true;
 }
 
+/**
+ * 把帧序列编码为 GIF 文件。onProgress 每处理完一帧回调一次，
+ * 参数为 0 到 1 之间的编码进度。
+ */
 export async function encodeGif(
   frames: GifFrame[],
   width: number,
@@ -63,9 +67,9 @@ export async function encodeGif(
   const diff = new Uint8Array(pixelCount);
   const encoder = GIFEncoder();
 
-  // prev 保存最近一次写入帧的完整内容索引，供下一帧差分比较。
-  // pending 是已经就绪、还没有写入的帧：与它完全相同的重复帧会把停留时间
-  // 并进 pending，让当前画面显示得更久，下一帧不会提前出现。
+  // prev 保存最近一次写入的帧的完整内容索引，下一帧据此找出发生变化的像素。
+  // pending 是已经转成调色板索引、还没有写入编码器的帧：与它内容相同的
+  // 重复帧会把停留时间并进 pending，让当前画面显示得更久，下一帧不会提前出现。
   let prev: Uint8Array | null = null;
   let pending: Uint8Array | null = null;
   let pendingDelayMs = 0;
@@ -90,8 +94,8 @@ export async function encodeGif(
           diff[p] = transparentIndex;
         }
       }
-      // transparent 时 gifenc 默认搭配 dispose=2（恢复背景色），那会让未
-      // 变化区域显示成背景，不会保留上一帧内容，必须显式传 dispose: 1。
+      // transparent 时 gifenc 默认使用 dispose=2（恢复背景色），未变化的
+      // 区域会显示成背景色而不是保留上一帧内容，所以必须显式传 dispose: 1。
       encoder.writeFrame(diff, width, height, {
         transparent: true,
         transparentIndex,
@@ -124,6 +128,7 @@ export async function encodeGif(
   flushPending();
 
   encoder.finish();
-  // bytes() 返回独立拷贝，底层一定是普通 ArrayBuffer，断言只是让类型声明与运行时一致
+  // bytes() 返回独立的拷贝，底层缓冲一定是普通 ArrayBuffer，
+  // 这里的类型断言只是让声明类型与运行时行为保持一致。
   return new Blob([encoder.bytes() as Uint8Array<ArrayBuffer>], { type: 'image/gif' });
 }

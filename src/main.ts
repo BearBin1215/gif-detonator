@@ -8,12 +8,6 @@ const MAX_INPUT_BYTES = 20 * 1024 * 1024;
 const MAX_OUTPUT_WIDTH = 480;
 const MAX_SOURCE_FRAMES = 500;
 
-/**
- * 爆炸素材取自公有领域的 Trinity 核试验影片，已预先剪到火球绽放成
- * 蘑菇云的片段（影片开头过曝一片白，结尾切换到另一个更暗的镜头），
- * 并预先加速到约 1.5 倍。未处理的原始影片保存在仓库之外。
- */
-
 function must<T extends Element>(selector: string): T {
   const el = document.querySelector<T>(selector);
   if (!el) throw new Error(`缺少元素：${selector}`);
@@ -30,6 +24,10 @@ const els = {
   dzSub: must<HTMLParagraphElement>('#dz-sub'),
   speed: must<HTMLInputElement>('#speed'),
   speedValue: must<HTMLOutputElement>('#speed-value'),
+  accel: must<HTMLInputElement>('#accel'),
+  accelValue: must<HTMLOutputElement>('#accel-value'),
+  fps: must<HTMLInputElement>('#fps'),
+  fpsValue: must<HTMLOutputElement>('#fps-value'),
   generate: must<HTMLButtonElement>('#generate'),
   progress: must<HTMLDivElement>('#progress'),
   progressFill: must<HTMLElement>('#progress-fill'),
@@ -58,6 +56,11 @@ function formatDuration(ms: number): string {
   return `${(ms / 1000).toFixed(1)} 秒`;
 }
 
+/**
+ * 爆炸素材取自公有领域的 Trinity 核试验影片，已预先剪到火球绽放成
+ * 蘑菇云的片段（影片开头过曝一片白，结尾切换到另一个更暗的镜头），
+ * 并预先加速到约 1.5 倍。未处理的原始影片保存在仓库之外。
+ */
 async function fetchAndDecodeExplosion(): Promise<DecodedGif> {
   const response = await fetch(new URL('explosion.gif', document.baseURI));
   if (!response.ok) throw new Error('爆炸素材加载失败，刷新页面再试。');
@@ -137,6 +140,8 @@ async function generate(): Promise<void> {
   clearError();
 
   const peakSpeed = Number(els.speed.value);
+  const accel = Number(els.accel.value);
+  const fps = Number(els.fps.value);
 
   try {
     await nextTick();
@@ -145,7 +150,7 @@ async function generate(): Promise<void> {
     try {
       source = await decodeGif(sourceBytes, MAX_OUTPUT_WIDTH);
     } catch (err) {
-      // 不支持的浏览器要走 decodeGif 自己的提示，其余错误统一降级措辞。
+      // 浏览器不支持时原样抛出，保留 decodeGif 给出的具体提示；其余错误统一换成固定的报错文案。
       if (err instanceof Error && err.name === 'UnsupportedBrowserError') throw err;
       throw new Error('这个 GIF 解析不了。');
     }
@@ -156,7 +161,7 @@ async function generate(): Promise<void> {
 
     setProgress(0.3, '加速中');
     await nextTick();
-    const accelerated = accelerate(source, peakSpeed);
+    const accelerated = accelerate(source, { peakSpeed, accel, fps });
     const explosion = fillBox(await loadExplosion(), source.width, source.height);
 
     setProgress(0.45, '编码中');
@@ -224,6 +229,14 @@ els.dropzone.addEventListener('drop', (event) => {
 
 els.speed.addEventListener('input', () => {
   els.speedValue.textContent = `${els.speed.value}×`;
+});
+
+els.accel.addEventListener('input', () => {
+  els.accelValue.textContent = `${els.accel.value}×/s`;
+});
+
+els.fps.addEventListener('input', () => {
+  els.fpsValue.textContent = `${els.fps.value} fps`;
 });
 
 els.generate.addEventListener('click', () => {

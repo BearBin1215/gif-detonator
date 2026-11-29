@@ -15,7 +15,7 @@ export interface DecodedGif {
 export const MIN_DELAY_MS = 20;
 const FALLBACK_DELAY_MS = 100;
 
-/** 标记类，调用方可以原样透传这条提示，而不是换成笼统的报错。 */
+/** 用于区分浏览器不支持解码的情况，调用方可以原样透传这条提示，而不是换成笼统的报错。 */
 class UnsupportedBrowserError extends Error {
   constructor() {
     super('当前浏览器不支持原生 GIF 解码，请使用 Chrome、Edge 或 Firefox。');

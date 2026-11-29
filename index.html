@@ -40,11 +40,27 @@
       </label>
 
       <section class="controls">
-        <div class="row">
-          <label for="speed">结尾加速</label>
-          <output id="speed-value" for="speed">6×</output>
+        <div class="field">
+          <div class="row">
+            <label for="speed">起爆速度</label>
+            <output id="speed-value" for="speed">6×</output>
+          </div>
+          <input type="range" id="speed" min="2" max="12" step="1" value="6" />
         </div>
-        <input type="range" id="speed" min="2" max="12" step="1" value="6" />
+        <div class="field">
+          <div class="row">
+            <label for="accel">加速度</label>
+            <output id="accel-value" for="accel">1.75×/s</output>
+          </div>
+          <input type="range" id="accel" min="0.5" max="3" step="0.25" value="1.75" />
+        </div>
+        <div class="field">
+          <div class="row">
+            <label for="fps">帧率上限</label>
+            <output id="fps-value" for="fps">30 fps</output>
+          </div>
+          <input type="range" id="fps" min="10" max="50" step="5" value="30" />
+        </div>
         <button type="button" id="generate" class="primary" disabled>生成</button>
         <div class="progress" id="progress" hidden>
           <div class="progress-bar"><i id="progress-fill"></i></div>
